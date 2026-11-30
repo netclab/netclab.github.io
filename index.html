@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>netclab</title>
-<meta name="description" content="Network automation that leaves the engineer free: one problem at a time, starting from the configuration already on the devices, with what is learned kept in packages owned and released by the team.">
+<meta name="description" content="What you configure stays, and what you learn is yours: network automation one problem at a time, starting from the configuration already on the devices, with what is learned kept in packages owned and released by the team.">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -157,8 +157,8 @@
     </picture>
   </div>
 
-  <h1>Network automation that leaves the engineer free.</h1>
-  <p class="lede">An NMS decides what you can automate, and when. This method is not another NMS: you decide, one problem at a time, starting from the configuration already on your devices, with what you learn kept in packages you own and release.</p>
+  <h1>What you configure stays. What you learn is yours.</h1>
+  <p class="lede">An NMS decides what gets automated, and when. netclab takes a different approach: you decide, one problem at a time, starting from the configuration already on your devices. Every lesson goes into packages you own, evolve and release.</p>
   <div class="cta">
     <a class="primary" href="#examples">See it on real problems</a>
   </div>
@@ -184,8 +184,8 @@
         <p>What makes the network work is what you know. The setting the YANG does not model. The write the router refuses while another is in progress. The new key that does nothing until the SA is cleared. All of it lives only in your head, a wiki or a post-incident note, and you are the one who has to remember it, every time.</p>
       </div>
     </div>
-    <p>The answer on offer to both is an NMS: the vendor automates what it chose to support, encodes what network engineers know, and sells it back to you, late.</p>
-    <p>What follows has nothing to buy and no platform to move onto: packages you install, read, change and release yourself, on plain Kubernetes and Crossplane.</p>
+    <p>The usual answer to both is an NMS: the vendor automates what it chose to support, encodes what network engineers know, and sells it back to you, late.</p>
+    <p>What follows has nothing to buy and no platform to move onto: open packages on plain Kubernetes and Crossplane.</p>
   </section>
 
   <section data-part="why">
@@ -198,14 +198,14 @@
       </div>
       <div>
         <h3>Why networks were left out</h3>
-        <p>A router is not a container. You cannot throw it away and start a fresh one. It holds a configuration somebody wrote by hand, and its vendor decides how it can be reached.</p>
+        <p>A router is not a container. You cannot throw it away and start a fresh one. It holds a configuration somebody wrote by hand, and it is reached only the ways its vendor offers.</p>
       </div>
     </div>
   </section>
 
   <section id="method" data-part="method">
     <div class="part">How</div>
-    <h2>The method: the same loop, for devices as they are</h2>
+    <h2>The same loop, for devices as they are</h2>
     <p>Each section of a device's configuration becomes an object. Two loops meet on it.</p>
 
     <div class="diagram">
@@ -253,7 +253,7 @@
       <li class="c">You change the spec through Git, as a pull request. Review, history and rollback come with it.</li>
       <li class="r">Crossplane reads the router into the status on every poll and writes back what differs. A change made by hand is put back.</li>
       <li class="r">The status says whether it works, not only what was sent: the tunnel's interface, its SA, the BGP session. A next step can wait on it.</li>
-      <li>Try every change on a twin first: the same objects against a lab of the same devices, on your laptop.</li>
+      <li>Try a change on a twin first: the same objects against a lab of the same devices, on your laptop.</li>
     </ul>
 
     <p>Both loops on one real object, a tunnel interface on Cisco IOS XE, shortened:</p>
@@ -357,7 +357,7 @@ metadata:
   <section id="examples" data-part="examples">
     <div class="part">Proof</div>
     <h2>Shown on real problems</h2>
-    <p>No single package shows everything. Together they show each part of the method.</p>
+    <p>No single package shows everything. Together they show each part of the approach.</p>
     <div class="cards">
       <div class="card">
         <h3>Site-to-Site VPN from Cisco IOS XE to AWS</h3>
@@ -432,6 +432,22 @@ metadata:
     <p>If you have written Jinja templates for Ansible, the composition will look familiar.</p>
     <p>Templates go a long way: configuration-iosxe rotates its keys with templates alone. When a kind decides more, the decisions can go into a function: configuration-aws-vpn runs function-aws-vpn, written in Python, before its templates. Which way is yours to pick; Crossplane has function SDKs for Go and Python.</p>
 
+    <h3>One kind, more than one way to the device</h3>
+    <p>configuration-eos was the first package, on Arista EOS, and its API is rough in places. It shows one thing the others do not: one kind, two compositions. A label on the object picks RESTCONF or eAPI; nothing else in the object changes.</p>
+<pre class="yaml">kind: BgpGlobal
+spec:
+  crossplane:
+    compositionSelector:
+      matchLabels:
+        eos.netclab.dev/mechanism: jsonrpc   <span class="cm"># without it: RESTCONF</span>
+  asn: 65001
+  routerId: 10.0.0.1</pre>
+    <p>Beside its kinds per setting, EosCommand carries CLI commands as they are, for what no model reaches.</p>
+    <div class="links">
+      <a href="/netclab-xp/eos/">Read</a>
+      <a href="https://github.com/netclab/netclab-xp">Source</a>
+    </div>
+
     <h3>Floor by floor</h3>
     <p>A kind can compose other kinds. Each floor is a package with its own releases, and there are as many floors as the problem needs.</p>
     <div class="diagram">
@@ -473,13 +489,6 @@ metadata:
     </div>
     <p>A VPN between two IOS XE routers needs nothing above configuration-iosxe. A VPN to AWS adds a floor: the VPN team works with the few fields of a Connection, and what the IOS XE expert encoded below is used without being repeated.</p>
     <p>Where a good model already exists, adopt it instead of building one. An AVD repository keeps Arista AVD's own design model, the knowledge its community encoded, and the cluster runs it as it is.</p>
-
-    <h3>Start with the exercises</h3>
-    <p>It started with Arista EOS: configuration-eos holds the first exercises, settings over eAPI and RESTCONF, rough in places. It is being rewritten as a tutorial, a step a page: a device, then a BGP neighbor between two cEOS nodes, with the session's state in the status.</p>
-    <div class="links">
-      <a href="/netclab-xp/eos/">The exercises</a>
-      <a href="https://github.com/netclab/netclab-xp">Source</a>
-    </div>
   </section>
 
   <section data-part="your-turn">
