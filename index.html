@@ -198,7 +198,7 @@
       </div>
       <div>
         <h3>Why networks were left out</h3>
-        <p>A router is not a container. You cannot throw it away and start a fresh one. It holds a configuration somebody wrote by hand, and it is reached only the ways its vendor offers.</p>
+        <p>A router is not a container. You cannot throw it away and start a fresh one. It holds a configuration somebody wrote by hand, and it is reached only in the ways its vendor offers.</p>
       </div>
     </div>
   </section>
@@ -433,7 +433,7 @@ metadata:
     <p>Templates go a long way: configuration-iosxe rotates its keys with templates alone. When a kind decides more, the decisions can go into a function: configuration-aws-vpn runs function-aws-vpn, written in Python, before its templates. Which way is yours to pick; Crossplane has function SDKs for Go and Python.</p>
 
     <h3>One kind, more than one way to the device</h3>
-    <p>configuration-eos was the first package, on Arista EOS, and its API is rough in places. It shows one thing the others do not: one kind, two compositions. A label on the object picks RESTCONF or eAPI; nothing else in the object changes.</p>
+    <p>configuration-eos was the first package, on Arista EOS, and its API is rough in places. It shows what the others do not: one kind, two compositions. A label on the object picks RESTCONF or eAPI (JSON-RPC); nothing else in the object changes.</p>
 <pre class="yaml">kind: BgpGlobal
 spec:
   crossplane:
