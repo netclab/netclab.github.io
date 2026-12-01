@@ -80,6 +80,7 @@
   h2 { font-size: 1.8rem; letter-spacing: -0.02em; line-height: 1.2; margin: 0 0 1.25rem; text-wrap: balance; }
   h3 { font-size: 1.1rem; line-height: 1.3; margin: 0 0 .4rem; }
   section > h3 { margin-top: 3rem; }
+  section > h2 + h3 { margin-top: 0; }
   /* The part of the story a section belongs to (why, how, proof, your turn), on the right of its title. */
   section { position: relative; }
   .part {
@@ -181,16 +182,16 @@
       </div>
       <div>
         <h3>What you know has nowhere to live</h3>
-        <p>What makes the network work is what you know. The setting the YANG does not model. The write the router refuses while another is in progress. The new key that does nothing until the SA is cleared. All of it lives only in your head, a wiki or a post-incident note, and you are the one who has to remember it, every time.</p>
+        <p>What makes the network work is what you know. The order a change has to go in. The command that differs between software versions. The key that has to change on both ends without taking the traffic down. All of it lives only in your head, a wiki or a post-incident note, and you are the one who has to remember it, every time.</p>
       </div>
     </div>
-    <p>The usual answer to both is an NMS: the vendor automates what it chose to support, encodes what network engineers know, and sells it back to you, late.</p>
+    <p>The usual answer to both is an NMS: it encodes what network engineers know; the vendor decides what it covers, and when.</p>
     <p>What follows has nothing to buy and no platform to move onto: open packages on plain Kubernetes and Crossplane.</p>
   </section>
 
   <section data-part="why">
     <div class="part">Why</div>
-    <h2>Computing solved this years ago</h2>
+    <h2>The loop comes from computing</h2>
     <div class="pair">
       <div>
         <h3>How computing does it</h3>
@@ -206,7 +207,7 @@
   <section id="method" data-part="method">
     <div class="part">How</div>
     <h2>The same loop, for devices as they are</h2>
-    <p>Each section of a device's configuration becomes an object. Two loops meet on it.</p>
+    <p>Each section of a device's configuration becomes an object, or, where a suitable model already exists, that model is used as is (such as an AVD repository). Two loops meet on the object.</p>
 
     <div class="diagram">
       <svg viewBox="0 0 760 300" role="img" aria-labelledby="loops-title">
@@ -251,7 +252,7 @@
 
     <ul class="points">
       <li class="c">You change the spec through Git, as a pull request. Review, history and rollback come with it.</li>
-      <li class="r">Crossplane reads the router into the status on every poll and writes back what differs. A change made by hand is put back.</li>
+      <li class="r">Crossplane reads the router into the status on every poll. Once writing is enabled, it writes back what differs from the spec: a change made by hand is put back.</li>
       <li class="r">The status says whether it works, not only what was sent: the tunnel's interface, its SA, the BGP session. A next step can wait on it.</li>
       <li>Try a change on a twin first: the same objects against a lab of the same devices, on your laptop.</li>
     </ul>
@@ -338,7 +339,7 @@ metadata:
   <section data-part="method">
     <div class="part">How</div>
     <h2>Your knowledge is the asset</h2>
-    <p>What you learn about a device goes into a package you own, tested against the device and released. It stops being something in your head and becomes something your team versions, reviews and builds on. Nobody waits for a vendor's roadmap, and the next engineer installs a version instead of finding it out again.</p>
+    <p>What you learn about a device goes into a package you own, tested against the device and released. It stops being something in your head and becomes something your team versions, reviews and builds on. The next engineer installs a version instead of finding it out again.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>What an engineer found out</th><th>What the package does about it</th></tr></thead>
@@ -357,7 +358,6 @@ metadata:
   <section id="examples" data-part="examples">
     <div class="part">Proof</div>
     <h2>Shown on real problems</h2>
-    <p>No single package shows everything. Together they show each part of the approach.</p>
     <div class="cards">
       <div class="card">
         <h3>Site-to-Site VPN from Cisco IOS XE to AWS</h3>
@@ -408,7 +408,9 @@ metadata:
   <section id="your-turn" data-part="your-turn">
     <div class="part">Your turn</div>
     <h2>Build your own</h2>
-    <p>A new kind of object is two pieces of YAML, with no controller code:</p>
+
+    <h3>One kind</h3>
+    <p>A new kind of object starts with two pieces of YAML, with no controller code:</p>
     <div class="diagram">
       <svg viewBox="0 0 760 150" role="img" aria-labelledby="kind-title">
         <title id="kind-title">A kind is an XRD, the shape of a configuration section, and a composition, how it reaches the device.</title>
@@ -433,7 +435,7 @@ metadata:
     <p>Templates go a long way: configuration-iosxe rotates its keys with templates alone. When a kind decides more, the decisions can go into a function: configuration-aws-vpn runs function-aws-vpn, written in Python, before its templates. Which way is yours to pick; Crossplane has function SDKs for Go and Python.</p>
 
     <h3>One kind, more than one way to the device</h3>
-    <p>configuration-eos was the first package, on Arista EOS, and its API is rough in places. It shows what the others do not: one kind, two compositions. A label on the object picks RESTCONF or eAPI (JSON-RPC); nothing else in the object changes.</p>
+    <p>configuration-eos, on Arista EOS, shows what the others do not: one kind, two compositions. A label on the object picks RESTCONF or eAPI (JSON-RPC); nothing else in the object changes.</p>
 <pre class="yaml">kind: BgpGlobal
 spec:
   crossplane:
@@ -488,7 +490,6 @@ spec:
       </svg>
     </div>
     <p>A VPN between two IOS XE routers needs nothing above configuration-iosxe. A VPN to AWS adds a floor: the VPN team works with the few fields of a Connection, and what the IOS XE expert encoded below is used without being repeated.</p>
-    <p>Where a good model already exists, adopt it instead of building one. An AVD repository keeps Arista AVD's own design model, the knowledge its community encoded, and the cluster runs it as it is.</p>
   </section>
 
   <section data-part="your-turn">
