@@ -254,6 +254,7 @@
       <li class="c">You change the spec through Git, as a pull request. Review, history and rollback come with it.</li>
       <li class="r">Crossplane reads the router into the status on every poll. Once writing is enabled, it writes back what differs from the spec: a change made by hand is put back.</li>
       <li class="r">The status says whether it works, not only what was sent: the tunnel's interface, its SA, the BGP session. A next step can wait on it.</li>
+      <li class="r">How reliably it stays is measured from the same status: how much of the time the router holds the spec, or gets it back within two minutes.</li>
       <li>Try a change on a twin first: the same objects against a lab of the same devices, on your laptop.</li>
     </ul>
 
@@ -533,6 +534,11 @@ spec:
         <div class="name">function-eapi</div>
         <div class="desc">EOS CLI commands as objects, applied over JSON-RPC.</div>
         <div class="links"><a href="https://github.com/netclab/function-eapi">Source</a></div>
+      </li>
+      <li>
+        <div class="name">netclab-sre</div>
+        <div class="desc">An SLI for automation built with netclab: how much of the time the router holds what an object declares, from the objects' status, with kube-state-metrics and Prometheus.</div>
+        <div class="links"><a href="https://github.com/netclab/netclab-sre">Source</a></div>
       </li>
       <li>
         <div class="name">Slides</div>
