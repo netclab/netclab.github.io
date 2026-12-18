@@ -365,6 +365,20 @@ metadata:
     <p>Packages go to a public registry or to your own private one. What your team learns about your network can stay yours.</p>
   </section>
 
+  <section data-part="method">
+    <div class="part">How</div>
+    <h2>An AI agent under your policy</h2>
+    <p>Reading a network through MCP works today: show commands, controller APIs. Writing is harder: today it relies on lists of commands and API calls, allowed or forbidden, each MCP server with its own. A list sees the command, not the intent.</p>
+    <p>Here an agent changes a field in the model, and a policy you write says which fields and how far:</p>
+    <ul class="points">
+      <li>one policy covers the router and AWS, where otherwise command authorization and an IAM policy each need their own</li>
+      <li>the agent uses an off-the-shelf MCP server for Kubernetes, nothing built for networks</li>
+      <li>the status shows whether the tunnels and BGP came up after the change</li>
+      <li>the policy is what you know, kept in your Git beside the objects it guards</li>
+    </ul>
+    <p><a href="/netclab-xp/aws-vpn/agent/">An AI agent under a policy</a>: the MSS of the tunnels may move, the AWS gateway may not.</p>
+  </section>
+
   <section id="examples" data-part="examples">
     <div class="part">Proof</div>
     <h2>Shown on real problems</h2>
@@ -377,10 +391,12 @@ metadata:
           <li>the cloud and the router in one object</li>
           <li>tunnel and BGP state decide when a key rotation moves on</li>
           <li>AWS's recommended settings, from its own sample configuration</li>
+          <li>an AI agent under a policy: the tunnels' MSS may move, the AWS gateway may not</li>
         </ul>
         <div class="links">
           <a href="/netclab-xp/aws-vpn/">Read</a>
           <a href="/netclab-xp/aws-vpn/#quick-start">Quick start</a>
+          <a href="/netclab-xp/aws-vpn/agent/">An AI agent</a>
         </div>
       </div>
       <div class="card">
