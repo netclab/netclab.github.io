@@ -24,7 +24,7 @@
     --fg: #14181d;
     --muted: #59606a;
     --rule: #e3e6ea;
-    --change: #0b5fff;      /* the change loop: Git and pull requests */
+    --change: #0b5fff;      /* the change loop: Git, or a direct write */
     --reconcile: #0d8a6a;   /* the reconcile loop: Crossplane, every poll */
     --reconcile-tint: #eaf6f1;
     --code-bg: #f4f5f7;
@@ -220,7 +220,7 @@
 
     <div class="diagram">
       <svg viewBox="0 0 760 300" role="img" aria-labelledby="loops-title">
-        <title id="loops-title">Two loops meet on one object: the change loop between Git and the object's spec, and the reconcile loop between the object's status and the router.</title>
+        <title id="loops-title">Two loops meet on one object: the change loop, which reaches the object's spec through Git, as a pull request, or by a direct write, with kubectl or by an AI agent through MCP; and the reconcile loop between the object's status and the router.</title>
         <defs>
           <marker id="hc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="h-change" d="M0,0 L10,5 L0,10 z"/></marker>
           <marker id="hr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="h-reconcile" d="M0,0 L10,5 L0,10 z"/></marker>
@@ -229,21 +229,24 @@
         <text x="195" y="18" text-anchor="middle" font-size="15" font-weight="700" class="t-change">Change loop</text>
         <text x="565" y="18" text-anchor="middle" font-size="15" font-weight="700" class="t-reconcile">Reconcile loop</text>
 
-        <path class="l-change" d="M 110 118 C 125 48, 245 48, 282 88" marker-end="url(#hc)"/>
-        <path class="l-change" d="M 282 212 C 245 252, 125 252, 110 184" marker-end="url(#hc)"/>
+        <path class="l-change" d="M 110 104 C 125 48, 245 48, 282 88" marker-end="url(#hc)"/>
+        <path class="l-change" d="M 282 212 C 245 252, 125 252, 110 202" marker-end="url(#hc)"/>
         <path class="l-reconcile" d="M 478 88 C 515 48, 635 48, 650 116" marker-end="url(#hr)"/>
         <path class="l-reconcile" d="M 650 182 C 635 252, 515 252, 478 212" marker-end="url(#hr)"/>
 
-        <text x="195" y="44" text-anchor="middle" font-size="13" class="t-change">merged pull request</text>
-        <text x="195" y="272" text-anchor="middle" font-size="13" class="t-change">you read the status, open the next one</text>
+        <text x="195" y="44" text-anchor="middle" font-size="13" class="t-change">the spec written</text>
+        <text x="195" y="272" text-anchor="middle" font-size="13" class="t-change">the status read, the next change made</text>
         <text x="565" y="44" text-anchor="middle" font-size="13" class="t-reconcile">write what differs</text>
         <text x="565" y="272" text-anchor="middle" font-size="13" class="t-reconcile">read config and operational state</text>
-        <text x="195" y="293" text-anchor="middle" font-size="12" class="muted">you, one pull request at a time</text>
+        <text x="195" y="293" text-anchor="middle" font-size="12" class="muted">you, or an agent, one change at a time</text>
         <text x="565" y="293" text-anchor="middle" font-size="12" class="muted">Crossplane, every poll</text>
 
-        <rect class="box" x="20" y="118" width="130" height="64" rx="8"/>
-        <text x="85" y="146" text-anchor="middle" font-size="15" font-weight="700">Git</text>
-        <text x="85" y="166" text-anchor="middle" font-size="12" class="muted">your intent, in YAML</text>
+        <rect class="box" x="20" y="104" width="130" height="96" rx="8"/>
+        <text x="85" y="128" text-anchor="middle" font-size="15" font-weight="700">Git</text>
+        <text x="85" y="145" text-anchor="middle" font-size="12" class="muted">a pull request</text>
+        <line class="plain" x1="36" y1="155" x2="134" y2="155" stroke-dasharray="3 3"/>
+        <text x="85" y="175" text-anchor="middle" font-size="15" font-weight="700">kubectl, MCP</text>
+        <text x="85" y="192" text-anchor="middle" font-size="12" class="muted">a direct write</text>
 
         <rect class="box" x="610" y="118" width="130" height="64" rx="8"/>
         <text x="675" y="146" text-anchor="middle" font-size="15" font-weight="700">router</text>
@@ -260,7 +263,7 @@
     </div>
 
     <ul class="points">
-      <li class="c">You change the spec through Git, as a pull request. Review, history and rollback come with it.</li>
+      <li class="c">You change the spec one of two ways. Through Git, as a pull request: review, history and rollback come with it. Or directly: with kubectl, or by an AI agent through MCP under a policy you write. Such a change is not in Git until it is written there too.</li>
       <li class="r">Crossplane reads the router into the status on every poll. Once writing is enabled, it writes back what differs from the spec: a change made by hand is put back.</li>
       <li class="r">The status says whether it works, not only what was sent: the tunnel's interface, its SA, the BGP session. A next step can wait on it.</li>
       <li class="r">How reliably it stays is measured from the same status: how much of the time the router holds the spec, or gets it back within two minutes.</li>
@@ -271,7 +274,7 @@
 <pre class="yaml">kind: TunnelInterface
 metadata:
   name: r1--tunnel0--d311cfe5
-<span class="k-spec">spec:</span>                            <span class="cm"># what should be there: yours, through Git</span>
+<span class="k-spec">spec:</span>                            <span class="cm"># what should be there: yours</span>
   managementPolicy: Replace
   deviceRef: {name: r1}
   name: Tunnel0
@@ -369,14 +372,14 @@ metadata:
     <div class="part">How</div>
     <h2>An AI agent under your policy</h2>
     <p>Reading a network through MCP works today: show commands, controller APIs. Writing is harder: today it relies on lists of commands and API calls, allowed or forbidden, each MCP server with its own. A list sees the command, not the intent.</p>
-    <p>Here an agent changes a field in the model, and a policy you write says which fields and how far:</p>
+    <p>Here the agent takes the second way to the spec: it writes a field of the object directly, through MCP. It closes the change loop as you would: it reads the status, then makes the next change. The reconcile loop does not ask who wrote the spec.</p>
     <ul class="points">
+      <li>a policy you write says which fields the agent may change and how far ("MSS not below 1300"); the cluster checks it on every write the agent makes</li>
       <li>one policy covers the router and AWS, where otherwise command authorization and an IAM policy each need their own</li>
       <li>the agent uses an off-the-shelf MCP server for Kubernetes, nothing built for networks</li>
       <li>the status shows whether the tunnels and BGP came up after the change</li>
-      <li>the policy is what you know, kept in your Git beside the objects it guards</li>
     </ul>
-    <p><a href="/netclab-xp/aws-vpn/agent/">An AI agent under a policy</a>: the MSS of the tunnels may move, the AWS gateway may not.</p>
+    <p>Shown: the agent may move the MSS of the tunnels, not the AWS gateway; the policy binds the agent's account alone, so your own changes pass as before. Not shown: an agent deciding when, or why, to make a change. <a href="/netclab-xp/aws-vpn/agent/">An AI agent under a policy</a></p>
   </section>
 
   <section id="examples" data-part="examples">
@@ -524,6 +527,7 @@ spec:
     <ul class="points">
       <li>which problem to solve first</li>
       <li>how fast and how far: each section observed first, then merged or replaced</li>
+      <li>who writes the spec: pull requests only, or also direct writes, and which fields an agent may change</li>
       <li>how a device is reached: RESTCONF, eAPI, or its CLI where the YANG stops</li>
       <li>when: there is no roadmap to wait for</li>
       <li>whether to build a model, build on one, or adopt one that exists</li>
